@@ -47,12 +47,14 @@ mini-hmr/
 │  └─ index.html       # 개발용 HTML 템플릿
 └─ src/
    ├─ env.d.ts         # import.meta.hot 타입 선언
-   ├─ main.ts          # 엔트리 포인트
-   └─ counter.ts       # self-accept HMR 데모 모듈
+   ├─ main.ts          # 두 카운터를 병렬 마운트하는 엔트리
+   ├─ counter.ts       # 첫 번째 self-accept HMR 카운터
+   └─ counter2.ts      # 두 번째 self-accept HMR 카운터 (영역 분리)
 ```
 
 ## 동작 개요
 
 1. dev 서버가 `src/**` 변경을 감시하고 WebSocket을 통해 브라우저로 업데이트 메시지를 보냅니다.
 2. 브라우저는 `/@hmr` 모듈(`hmr-client.js`)을 통해 메시지를 받고, self-accept 모듈은 HMR로 교체됩니다.
+   - `counter.ts`와 `counter2.ts`는 각각 자신이 담당하는 DOM 영역만 재마운트하므로 서로의 상태를 건드리지 않습니다.
 3. 빌드 시 esbuild 번들 + public 복사로 최소한의 배포 결과물을 생성합니다.
