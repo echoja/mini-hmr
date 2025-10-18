@@ -52,7 +52,7 @@ const __hot = __createHotContext(import.meta.url);
       }
 
       const buf = await fs.readFile(file);
-      return send(res, 200, buf, mime(path.extname(file)));
+      return send(res, 200, buf, getMIME(path.extname(file)));
     }
 
     const fromPublic = path.join(publicDir, pathname.slice(1));
@@ -60,7 +60,7 @@ const __hot = __createHotContext(import.meta.url);
       const st = await fs.stat(fromPublic);
       if (st.isFile()) {
         const buf = await fs.readFile(fromPublic);
-        return send(res, 200, buf, mime(path.extname(fromPublic)));
+        return send(res, 200, buf, getMIME(path.extname(fromPublic)));
       }
     } catch {
       // no-op
@@ -117,7 +117,7 @@ function send(res: ServerResponse, code: number, body: string | Buffer, type?: s
   res.end(body);
 }
 
-function mime(ext: string) {
+function getMIME(ext: string) {
   switch (ext) {
     case '.html':
       return 'text/html; charset=utf-8';
