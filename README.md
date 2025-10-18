@@ -5,13 +5,13 @@
 ## 설치
 
 ```bash
-npm install
+pnpm install
 ```
 
 ## 개발 서버
 
 ```bash
-npm run dev
+pnpm run dev
 # http://localhost:5173 에 접속
 ```
 
@@ -21,7 +21,7 @@ npm run dev
 ## 빌드
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 - `scripts/build.ts`가 esbuild를 사용해 `dist/main.js`로 번들하고, `public/index.html`을 복사해 엔트리 경로를 `/main.js`로 재작성합니다.
@@ -29,27 +29,8 @@ npm run build
 ## 정적 서비스
 
 ```bash
-npm run start
+pnpm run start
 # serve dist
-```
-
-## 프로젝트 구조
-
-```
-mini-hmr/
-├─ package.json        # npm 스크립트 및 devDependencies
-├─ tsconfig.json       # TS 컴파일 옵션
-├─ server.ts           # dev 서버 + HMR 엔진
-├─ hmr-client.js       # 브라우저 측 HMR 클라이언트
-├─ scripts/
-│  └─ build.ts         # esbuild 번들 스크립트
-├─ public/
-│  └─ index.html       # 개발용 HTML 템플릿
-└─ src/
-   ├─ env.d.ts         # import.meta.hot 타입 선언
-   ├─ main.ts          # 두 카운터를 병렬 마운트하는 엔트리
-   ├─ counter.ts       # 첫 번째 self-accept HMR 카운터
-   └─ counter2.ts      # 두 번째 self-accept HMR 카운터 (영역 분리)
 ```
 
 ## 동작 개요
