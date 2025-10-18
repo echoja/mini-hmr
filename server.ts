@@ -9,6 +9,7 @@ const root = process.cwd();
 const srcDir = path.join(root, 'src');
 const publicDir = path.join(root, 'public');
 const port = Number(process.env.PORT) || 5173;
+const hmrClientPath = path.join(root, 'hmr-client.js');
 
 const server = createServer(async (req, res) => {
   try {
@@ -20,7 +21,8 @@ const server = createServer(async (req, res) => {
     const pathname = decodeURIComponent(url.pathname);
 
     if (pathname === '/@hmr') {
-      return send(res, 200, HMR_CLIENT_CODE, 'application/javascript; charset=utf-8');
+      const clientCode = await fs.readFile(hmrClientPath, 'utf8');
+      return send(res, 200, clientCode, 'application/javascript; charset=utf-8');
     }
 
     if (pathname === '/' || pathname === '/index.html') {
@@ -90,7 +92,8 @@ wss.on('connection', (socket) => {
 
 const watcher = chokidar.watch([
   path.join(srcDir, '**/*'),
-  path.join(publicDir, '**/*')
+  path.join(publicDir, '**/*'),
+  hmrClientPath
 ], {
   ignoreInitial: true
 });
@@ -144,67 +147,3 @@ function toUrl(filePath: string) {
   const rel = path.relative(root, filePath).split(path.sep).join('/');
   return rel.startsWith('/') ? rel : '/' + rel;
 }
-
-const HMR_CLIENT_CODE = `
-let socket;
-const hotModules = new Map();
-
-function connect() {
-  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-  socket = new WebSocket(protocol + '://' + location.host + '/__hmr');
-
-  socket.addEventListener('message', async (ev) => {
-    const msg = JSON.parse(ev.data);
-    if (msg.type === 'connected') {
-      console.log('[mini-hmr] connected');
-      return;
-    }
-    if (msg.type === 'reload') {
-      location.reload();
-      return;
-    }
-    if (msg.type === 'update') {
-      const path = msg.path;
-      const record = hotModules.get(path);
-      if (!record || record.acceptCallbacks.length === 0) {
-        console.log('[mini-hmr] no acceptor for', path, '-> reload');
-        location.reload();
-        return;
-      }
-      try {
-        for (const fn of record.disposeCallbacks) {
-          try { fn(); } catch (e) { console.error(e); }
-        }
-        const mod = await import(path + '?t=' + Date.now());
-        for (const fn of record.acceptCallbacks) {
-          try { fn(mod); } catch (e) { console.error(e); }
-        }
-        console.log('[mini-hmr] updated', path);
-      } catch (e) {
-        console.error('[mini-hmr] update failed -> reload', e);
-        location.reload();
-      }
-    }
-  });
-
-  socket.addEventListener('close', () => {
-    console.log('[mini-hmr] disconnected, retrying...');
-    setTimeout(connect, 1000);
-  });
-}
-connect();
-
-export function createHotContext(url) {
-  const key = new URL(url, location.href).pathname;
-  let record = hotModules.get(key);
-  if (!record) {
-    record = { acceptCallbacks: [], disposeCallbacks: [] };
-    hotModules.set(key, record);
-  }
-  return {
-    accept(cb) { if (cb) record.acceptCallbacks.push(cb); },
-    dispose(cb) { if (cb) record.disposeCallbacks.push(cb); },
-    invalidate() { location.reload(); }
-  };
-}
-`;
