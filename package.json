@@ -1,5 +1,5 @@
 {
-  "packageManager": "pnpm@12.24.0",
+  "packageManager": "pnpm@12.31.0",
   "name": "mini-hmr",
   "private": true,
   "type": "module",
@@ -9,13 +9,13 @@
     "start": "serve dist"
   },
   "devDependencies": {
-    "@types/node": "^22.5.0",
-    "@types/ws": "^8.5.12",
-    "chokidar": "^3.6.0",
-    "esbuild": "^0.23.0",
-    "serve": "^14.2.1",
-    "tsx": "^4.19.0",
-    "typescript": "^5.6.2",
-    "ws": "^8.18.0"
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "chokidar": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "serve": "^14.2.8",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "ws": "^8.23.4"
   }
 }

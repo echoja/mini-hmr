@@ -91,8 +91,8 @@ wss.on('connection', (socket) => {
 });
 
 const watcher = chokidar.watch([
-  path.join(srcDir, '**/*'),
-  path.join(publicDir, '**/*'),
+  srcDir,
+  publicDir,
   hmrClientPath
 ], {
   ignoreInitial: true
